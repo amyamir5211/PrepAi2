@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  notes     Note[]
+  suites    QuestionSuite[]
+  attempts  Attempt[]
+}
+
+model Note {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  title       String
+  contentRaw  String
+  topics      String   // JSON string of topics
+  subject     String?
+  createdAt   DateTime @default(now())
+  suites      QuestionSuite[]
+}
+
+model QuestionSuite {
+  id        String   @id @default(uuid())
+  noteId    String
+  note      Note     @relation(fields: [noteId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  examMode  String
+  createdAt DateTime @default(now())
+  questions Question[]
+}
+
+model Question {
+  id            String   @id @default(uuid())
+  suiteId       String
+  suite         QuestionSuite @relation(fields: [suiteId], references: [id])
+  type          String   // "MCQ", "SHORT", "LONG"
+  difficulty    String   // "EASY", "MEDIUM", "HARD"
+  topic         String
+  content       String
+  options       String?  // JSON string
+  correctAnswer String
+  explanation   String
+  attempts      Attempt[]
+}
+
+model Attempt {
+  id           String   @id @default(uuid())
+  questionId   String
+  question     Question @relation(fields: [questionId], references: [id])
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  answerGiven  String
+  isCorrect    Boolean
+  score        Float
+  timeTaken    Int?
+  feedback     String   // JSON string
+  createdAt    DateTime @default(now())
+}
